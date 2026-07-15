@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Nuevo Cliente</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>✡ Espacio Conecta</h1>
+                    <span class="subtitle">Coworking & Reservas</span>
+                </div>
+                <nav class="nav-menu">
+                    <a href="/">Inicio</a>
+                    <a href="/reservas/nueva">Nueva Reserva</a>
+                    <a href="/reservas">Mis Reservas</a>
+                    <a href="/clientes/nuevo" class="active">➕ Nuevo Cliente</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="container main-content">
+        <div class="form-container">
+            <h2 class="form-title">👤 Nuevo Cliente</h2>
+            <p class="form-subtitle">Registra un nuevo cliente en el sistema</p>
+
+            <!-- Mensajes -->
+            <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <!-- FORMULARIO -->
+            <form th:action="@{/clientes/crear}" method="post" class="reservation-form">
+                <div class="form-group">
+                    <label for="name">Nombre completo *</label>
+                    <input type="text" id="name" name="name" placeholder="Ej: Juan Pérez" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Correo electrónico *</label>
+                    <input type="email" id="email" name="email" placeholder="ejemplo@email.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Teléfono *</label>
+                    <input type="text" id="phone" name="phone" placeholder="999123456" required>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-large">Crear Cliente</button>
+                    <a href="/" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 Espacio Conecta - Sistema de Gestión de Reservas</p>
+        </div>
+    </footer>
+
+</body>
+</html>

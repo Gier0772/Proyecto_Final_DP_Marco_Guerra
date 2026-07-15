@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Mis Reservas</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>✡ Espacio Conecta</h1>
+                    <span class="subtitle">Coworking & Reservas</span>
+                </div>
+                <nav class="nav-menu">
+                    <a href="/">Inicio</a>
+                    <a href="/reservas/nueva">Nueva Reserva</a>
+                    <a href="/reservas" class="active">Mis Reservas</a>
+                    <a href="/clientes/nuevo">➕ Nuevo Cliente</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="container main-content">
+        <div class="reservations-container">
+            <h2 class="section-title">📋 Mis Reservas</h2>
+            <p class="section-subtitle">Listado completo de todas las reservas realizadas</p>
+
+            <!-- Mensajes -->
+            <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <!-- ESTADÍSTICAS -->
+            <div class="reservations-stats">
+                <div class="stat-badge">
+                    <span class="stat-label">Total:</span>
+                    <span class="stat-value" th:text="${#lists.size(reservations)}">0</span>
+                </div>
+                <!--<div class="stat-badge status-created">
+                    <span class="stat-label">Creadas:</span>
+                    <span class="stat-value" th:text="${createdCount}">0</span>
+                </div>-->
+                <div class="stat-badge status-confirmed">
+                    <span class="stat-label">Confirmadas:</span>
+                    <span class="stat-value" th:text="${confirmedCount}">0</span>
+                </div>
+                <div class="stat-badge status-inprogress">
+                    <span class="stat-label">En curso:</span>
+                    <span class="stat-value" th:text="${inProgressCount}">0</span>
+                </div>
+                <div class="stat-badge status-completed">
+                    <span class="stat-label">Completadas:</span>
+                    <span class="stat-value" th:text="${completedCount}">0</span>
+                </div>
+                <div class="stat-badge status-cancelled">
+                    <span class="stat-label">Canceladas:</span>
+                    <span class="stat-value" th:text="${cancelledCount}">0</span>
+                </div>
+            </div>
+
+            <!-- LISTA DE RESERVAS -->
+            <div class="reservations-list">
+                <div th:each="reservation : ${reservations}" class="reservation-card-detailed">
+                    <div class="reservation-header">
+                        <div class="reservation-id-info">
+                            <span class="reservation-id">#<span th:text="${reservation.id}">000</span></span>
+                            <span class="reservation-date" th:text="${#temporals.format(reservation.createdAt, 'dd/MM/yyyy HH:mm')}">Fecha</span>
+                        </div>
+                        <span class="reservation-status-badge" th:classappend="${reservation.status.name().toLowerCase()}">
+                            <span th:text="${reservation.status.name()}">ESTADO</span>
+                        </span>
+                    </div>
+
+                    <div class="reservation-body">
+                        <div class="reservation-detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Cliente</span>
+                                <span class="detail-value" th:text="${reservation.client.name}">Nombre</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Email</span>
+                                <span class="detail-value" th:text="${reservation.client.email}">email@email.com</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Espacio</span>
+                                <span class="detail-value" th:text="${reservation.space.name}">Espacio</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Inicio</span>
+                                <span class="detail-value" th:text="${#temporals.format(reservation.startTime, 'dd/MM/yyyy HH:mm')}">Inicio</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Fin</span>
+                                <span class="detail-value" th:text="${#temporals.format(reservation.endTime, 'dd/MM/yyyy HH:mm')}">Fin</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Total</span>
+                                <span class="detail-value total-cost" th:text="'S/. ' + ${reservation.totalCost}">S/. 0.00</span>
+                            </div>
+                            <div class="detail-item full-width" th:if="${not #lists.isEmpty(reservation.services)}">
+                                <span class="detail-label">Servicios</span>
+                                <span class="detail-value" th:text="${#strings.listJoin(reservation.services.![name], ', ')}">Servicios</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============================================================ -->
+                    <!-- ACCIONES SEGÚN ESTADO - CORREGIDO CON COMPARACIÓN DIRECTA DE ENUM -->
+                    <!-- ============================================================ -->
+                    <div class="reservation-actions-detailed">
+                        <th:block th:with="status=${reservation.status}">
+
+                            <!-- Botón INICIAR (solo para CREATED o CONFIRMED) -->
+                            <form th:if="${status == T(com.espacioconecta.sistemas_reservas.model.ReservationStatus).CREATED or status == T(com.espacioconecta.sistemas_reservas.model.ReservationStatus).CONFIRMED}" 
+                                  th:action="@{/reservas/iniciar/{id}(id=${reservation.id})}" method="post">
+                                <button type="submit" class="btn btn-primary btn-sm">▶ Iniciar</button>
+                            </form>
+
+                            <!-- Botón CANCELAR (solo para CREATED o CONFIRMED) -->
+                            <form th:if="${status == T(com.espacioconecta.sistemas_reservas.model.ReservationStatus).CREATED or status == T(com.espacioconecta.sistemas_reservas.model.ReservationStatus).CONFIRMED}" 
+                                  th:action="@{/reservas/cancelar/{id}(id=${reservation.id})}" method="post">
+                                <button type="submit" class="btn btn-danger btn-sm">❌ Cancelar</button>
+                            </form>
+
+                            <!-- Botón COMPLETAR (solo para IN_PROGRESS) -->
+                            <form th:if="${status == T(com.espacioconecta.sistemas_reservas.model.ReservationStatus).IN_PROGRESS}" 
+                                  th:action="@{/reservas/completar/{id}(id=${reservation.id})}" method="post">
+                                <button type="submit" class="btn btn-success btn-sm">✅ Completar</button>
+                            </form>
+
+                            <!-- Etiqueta FINALIZADA (para COMPLETED) -->
+                            <span th:if="${status == T(com.espacioconecta.sistemas_reservas.model.ReservationStatus).COMPLETED}" class="status-label completed-label">✅ Finalizada</span>
+
+                            <!-- Etiqueta CANCELADA (para CANCELLED) -->
+                            <span th:if="${status == T(com.espacioconecta.sistemas_reservas.model.ReservationStatus).CANCELLED}" class="status-label cancelled-label">❌ Cancelada</span>
+
+                        </th:block>
+                    </div>
+                </div>
+
+                <!-- Mensaje vacío -->
+                <div th:if="${#lists.isEmpty(reservations)}" class="empty-state">
+                    <p>No hay reservas registradas.</p>
+                    <a href="/reservas/nueva" class="btn btn-primary">Crear tu primera reserva</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 Espacio Conecta - Sistema de Gestión de Reservas</p>
+        </div>
+    </footer>
+
+</body>
+</html>

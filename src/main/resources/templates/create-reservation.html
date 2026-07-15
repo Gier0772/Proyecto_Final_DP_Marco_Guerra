@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Nueva Reserva</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- ============================================================ -->
+    <!-- HEADER -->
+    <!-- ============================================================ -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>✡ Espacio Conecta</h1>
+                    <span class="subtitle">Coworking & Reservas</span>
+                </div>
+                <nav class="nav-menu">
+                    <a href="/">Inicio</a>
+                    <a href="/reservas/nueva" class="active">Nueva Reserva</a>
+                    <a href="/reservas">Mis Reservas</a>
+                    <a href="/clientes/nuevo">➕ Nuevo Cliente</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- CONTENIDO PRINCIPAL -->
+    <!-- ============================================================ -->
+    <main class="container main-content">
+        <div class="form-container">
+            <h2 class="form-title">🧭 Crear Nueva Reserva</h2>
+            <p class="form-subtitle">Completa los datos para reservar un espacio en Espacio Conecta</p>
+
+            <!-- Mensajes de éxito / error -->
+            <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <!-- ============================================================ -->
+            <!-- FORMULARIO -->
+            <!-- ============================================================ -->
+            <form th:action="@{/reservas/crear}" method="post" class="reservation-form">
+
+                <!-- CLIENTE -->
+                <div class="form-group">
+                    <label for="clientId">Cliente *</label>
+                    <select id="clientId" name="clientId" required>
+                        <option value="">Seleccionar cliente</option>
+                        <option th:each="client : ${clients}" th:value="${client.id}" th:text="${client.name} + ' (' + ${client.email} + ')'"></option>
+                    </select>
+                </div>
+
+                <!-- ESPACIO -->
+                <div class="form-group">
+                    <label for="spaceId">Espacio *</label>
+                    <select id="spaceId" name="spaceId" required>
+                        <option value="">Seleccionar espacio</option>
+                        <option th:each="space : ${spaces}" th:value="${space.id}" th:text="${space.name} + ' (S/. ' + ${space.hourlyRate} + '/hora, ' + ${space.capacity} + ' personas)'"></option>
+                    </select>
+                </div>
+
+                <!-- FECHA Y HORA -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="startDate">Fecha *</label>
+                        <input type="date" id="startDate" name="startDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="startTime">Hora de inicio *</label>
+                        <input type="time" id="startTime" name="startTime" value="09:00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="durationHours">Duración (horas) *</label>
+                        <input type="number" id="durationHours" name="durationHours" min="1" max="12" value="2" required>
+                    </div>
+                </div>
+
+                <!-- SERVICIOS ADICIONALES -->
+                <div class="form-group">
+                    <label>Servicios adicionales</label>
+                    <div class="checkbox-group">
+                        <label th:each="service : ${services}" class="checkbox-label">
+                            <input type="checkbox" th:id="'service_' + ${service.id}" th:value="${service.id}" name="serviceIds">
+                            <span th:text="${service.name} + ' (S/. ' + ${service.cost} + ')'"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- ESTRATEGIA DE PRECIOS -->
+                <div class="form-group">
+                    <label for="pricingStrategy">Estrategia de precios</label>
+                    <select id="pricingStrategy" name="pricingStrategy">
+                        <option value="standard">Tarifa Estándar</option>
+                        <option value="earlybird">Reserva Anticipada (15% descuento)</option>
+                        <option value="lastminute">Última Hora (+25% recargo)</option>
+                        <option value="vip">VIP (10% descuento adicional)</option>
+                    </select>
+                </div>
+
+                <!-- BOTONES -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-large">Crear Reserva</button>
+                    <a href="/" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </form>
+
+            <!-- ============================================================ -->
+            <!-- FACTURA (se muestra solo si existe) -->
+            <!-- ============================================================ -->
+            <div th:if="${invoice}" class="invoice-container" style="margin-top: 2rem; padding: 1.5rem; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0;">
+                <h3 style="margin-bottom: 0.5rem;">📄 Factura Generada</h3>
+                <pre style="white-space: pre-wrap; font-family: 'Courier New', monospace; font-size: 0.9rem; background: white; padding: 1rem; border-radius: 6px; border: 1px solid #e2e8f0;" th:text="${invoice}"></pre>
+            </div>
+
+        </div> <!-- fin form-container -->
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- FOOTER -->
+    <!-- ============================================================ -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 Espacio Conecta - Sistema de Gestión de Reservas</p>
+        </div>
+    </footer>
+
+</body>
+</html>

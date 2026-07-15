@@ -1,0 +1,214 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="${pageTitle}">Espacio Conecta</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- ============================================================ -->
+    <!-- HEADER -->
+    <!-- ============================================================ -->
+    <header class="header">
+      <div class="container">
+        <div class="header-content">
+          <div class="logo">
+            <h1>✡ Espacio Conecta</h1>
+            <span class="subtitle">Coworking & Reservas</span>
+          </div>
+            <nav class="nav-menu">
+              <a href="/" class="active">Inicio</a>
+              <a href="/reservas/nueva">Nueva Reserva</a>
+              <a href="/reservas">Mis Reservas</a>
+              <a href="/clientes/nuevo">➕ Nuevo Cliente</a>
+            </nav>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- HERO / BIENVENIDA -->
+    <!-- ============================================================ -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-content">
+          <h2>Bienvenido a <span>Espacio Conecta</span></h2>
+          <p>Gestiona tus reservas de manera fácil y rápida</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- ESTADÍSTICAS -->
+    <!-- ============================================================ -->
+    <section class="stats">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number" th:text="${#lists.size(spaces)}">0</div>
+            <div class="stat-label">Espacios</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" th:text="${#lists.size(reservations)}">
+              0
+            </div>
+            <div class="stat-label">Reservas</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" th:text="${#lists.size(clients)}">0</div>
+            <div class="stat-label">Clientes</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" th:text="${#lists.size(services)}">0</div>
+            <div class="stat-label">Servicios</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- MENSAJES (Éxito / Error) -->
+    <!-- ============================================================ -->
+    <div
+      th:if="${message}"
+      class="alert alert-success"
+      th:text="${message}"
+    ></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <!-- ============================================================ -->
+    <!-- ESPACIOS DISPONIBLES -->
+    <!-- ============================================================ -->
+    <section class="spaces-section">
+      <div class="container">
+        <h2 class="section-title"> 🏢 Espacios Disponibles</h2>
+        <div class="spaces-grid">
+          <div th:each="space : ${spaces}" class="space-card">
+            <div class="space-header">
+              <h3 th:text="${space.name}">Nombre del Espacio</h3>
+              <span class="space-type" th:text="${space.type}">Tipo</span>
+            </div>
+            <div class="space-body">
+              <p class="space-description" th:text="${space.description}">
+                Descripción
+              </p>
+              <div class="space-details">
+                <span
+                  >👥 Capacidad:
+                  <strong th:text="${space.capacity}">0</strong></span
+                >
+                <span
+                  > 💵 Tarifa:
+                  <strong th:text="'S/. ' + ${space.hourlyRate} + '/hora'"
+                    >S/. 0/hora</strong
+                  ></span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- RESERVAS ACTIVAS -->
+    <!-- ============================================================ -->
+    <section class="reservations-section">
+      <div class="container">
+        <h2 class="section-title">📋 Reservas Activas</h2>
+        <div class="reservations-list">
+          <div th:each="reservation : ${reservations}" class="reservation-card">
+            <div class="reservation-header">
+              <span class="reservation-id"
+                >#<span th:text="${reservation.id}">000</span></span
+              >
+              <span
+                class="reservation-status"
+                th:classappend="${reservation.status}"
+              >
+                <span th:text="${reservation.status}">ESTADO</span>
+              </span>
+            </div>
+            <div class="reservation-body">
+              <p>
+                <strong>Cliente:</strong>
+                <span th:text="${reservation.client.name}">Nombre</span>
+              </p>
+              <p>
+                <strong>Espacio:</strong>
+                <span th:text="${reservation.space.name}">Espacio</span>
+              </p>
+              <p>
+                <strong>Fecha:</strong>
+                <span
+                  th:text="${#temporals.format(reservation.startTime, 'dd/MM/yyyy HH:mm')}"
+                  >Fecha</span
+                >
+                →
+                <span
+                  th:text="${#temporals.format(reservation.endTime, 'dd/MM/yyyy HH:mm')}"
+                  >Fecha</span
+                >
+              </p>
+              <p>
+                <strong>Total:</strong> S/.
+                <span th:text="${reservation.totalCost}">0.00</span>
+              </p>
+            </div>
+            <div class="reservation-actions">
+              <form
+                th:if="${reservation.status == 'CREATED'}"
+                th:action="@{/reservas/iniciar/{id}(id=${reservation.id})}"
+                method="post"
+              >
+                <button type="submit" class="btn btn-primary">▶ Iniciar</button>
+              </form>
+              <form
+                th:if="${reservation.status == 'IN_PROGRESS'}"
+                th:action="@{/reservas/completar/{id}(id=${reservation.id})}"
+                method="post"
+              >
+                <button type="submit" class="btn btn-success">
+                  ✅ Completar
+                </button>
+              </form>
+              <form
+                th:if="${reservation.status == 'CREATED' or reservation.status == 'CONFIRMED'}"
+                th:action="@{/reservas/cancelar/{id}(id=${reservation.id})}"
+                method="post"
+              >
+                <button type="submit" class="btn btn-danger">
+                  ❌ Cancelar
+                </button>
+              </form>
+            </div>
+          </div>
+          <div th:if="${#lists.isEmpty(reservations)}" class="empty-state">
+            <p>
+              No hay reservas activas.
+              <a href="/reservas/nueva">Crear una nueva reserva</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- FOOTER -->
+    <!-- ============================================================ -->
+    <footer class="footer">
+      <div class="container">
+        <p>© 2026 Espacio Conecta - Sistema de Gestión de Reservas</p>
+        <p class="footer-patterns">
+          Patrones de Diseño: Singleton, Builder, Factory, Facade, State,
+          Observer, Strategy, Command, Memento, GRASP
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
